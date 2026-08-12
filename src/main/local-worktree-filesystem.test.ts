@@ -133,13 +133,14 @@ describe('local worktree filesystem runtime access', () => {
     })
   })
 
-  it('does not retry host removal failures outside Windows', async () => {
+  it('retries transient ENOTEMPTY on all platforms', async () => {
     await withPlatform('linux', async () => {
       const error = Object.assign(new Error('Directory not empty'), { code: 'ENOTEMPTY' })
       rmMock.mockRejectedValue(error)
 
       await expect(removeLocalWorktreePath('/repo/feature')).rejects.toBe(error)
-      expect(rmMock).toHaveBeenCalledTimes(1)
+      // Why: POSIX platforms retry ENOTEMPTY once (macOS .app bundles, Linux bind mounts).
+      expect(rmMock).toHaveBeenCalledTimes(2)
     })
   })
 

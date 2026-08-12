@@ -874,6 +874,12 @@ ipcMain.handle('app:recoverLegacyWorkerTerminalsForRendererStartup', () =>
       return runtime?.reconcileLegacyWorkerTerminals({ materializeRenderer: true })
     },
     onDeferredRecoveryError: (error) => {
+      // Why: terminal_liveness_unavailable is expected during startup before the PTY
+      // controller has initialized; log at debug level to avoid alarming users.
+      if (error instanceof Error && error.message === 'terminal_liveness_unavailable') {
+        console.debug('[orchestration] legacy worker recovery deferred (terminal controller not ready yet)')
+        return
+      }
       console.warn('[orchestration] legacy worker provider-ready recovery failed', error)
     }
   })

@@ -5258,6 +5258,15 @@ export class OrcaRuntimeService {
         if (this.sshRelayRecoveryGenerationByTargetId.get(targetId) !== generation) {
           return
         }
+        // Why: terminal_liveness_unavailable is expected during relay startup before the PTY
+        // controller has initialized; log at debug level to avoid alarming users.
+        if (error instanceof Error && error.message === 'terminal_liveness_unavailable') {
+          console.debug(
+            '[orchestration] legacy worker reconcile deferred on relay ready (terminal controller not ready)',
+            { targetId }
+          )
+          return
+        }
         console.warn('[orchestration] legacy worker reconcile failed on relay ready', {
           targetId,
           error

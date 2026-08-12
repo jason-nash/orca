@@ -303,6 +303,10 @@ export function createMainWindow(
       webviewTag: true
     }
   })
+  // Why: many subsystems attach cleanup handlers on 'closed' (repaint, IPC teardown, runtime lifecycle,
+  // rate limits, browser manager, etc.) — each legitimate, but together they exceed Node's default
+  // MaxListeners=10 per event.
+  mainWindow.setMaxListeners?.(20)
   const rendererWebContentsId = mainWindow.webContents.id
   // Why: native paste fallback is privileged IPC; only the top-level renderer may request it.
   setTrustedUIRendererWebContentsId(rendererWebContentsId)
